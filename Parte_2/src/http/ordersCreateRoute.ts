@@ -1,11 +1,11 @@
 import express, { Router, type Request, type Response } from 'express';
 
-import { verifyShopifyWebhook } from './verifyWebhook.ts';
-import { processOrderCreated } from '../services/vipCustomer.ts';
-import type { ShopifyOrderPayload } from '../domain/types.ts';
-import { logger, describeError } from '../lib/logger.ts';
-import type { IdempotencyStore } from '../processing/idempotency.ts';
-import type { JobQueue } from '../processing/queue.ts';
+import { verifyShopifyWebhook } from './verifyWebhook.js';
+import { processOrderCreated } from '../services/vipCustomer.js';
+import type { ShopifyOrderPayload } from '../domain/types.js';
+import { logger, describeError } from '../lib/logger.js';
+import type { IdempotencyStore } from '../processing/idempotency.js';
+import type { JobQueue } from '../processing/queue.js';
 
 /**
  * POST /api/webhooks/orders-create

@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 
-import { signPayload } from '../src/security/hmac.ts';
+import { signPayload } from '../src/security/hmac.js';
 
 /**
  * Simula una entrega de `orders/create` de Shopify contra el servicio local.

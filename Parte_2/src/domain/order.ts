@@ -1,5 +1,5 @@
-import { convertToUsd, selectAmountFromSet, MoneyParseError } from './money.ts';
-import type { NormalizedOrder, ShopifyOrderPayload } from './types.ts';
+import { convertToUsd, selectAmountFromSet, MoneyParseError } from './money.js';
+import type { NormalizedOrder, ShopifyOrderPayload } from './types.js';
 
 export class OrderParseError extends Error {
   override name = 'OrderParseError';

@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
 
-import { config } from '../config/env.ts';
-import { isValidShopifyHmac } from '../security/hmac.ts';
-import { logger } from '../lib/logger.ts';
+import { config } from '../config/env.js';
+import { isValidShopifyHmac } from '../security/hmac.js';
+import { logger } from '../lib/logger.js';
 
 /**
  * Middleware que corta cualquier request que no venga firmado por Shopify.

@@ -1,0 +1,13 @@
+{
+  // Config de compilación: sólo `src/` va a `dist/`. Los tests y los scripts de
+  // desarrollo se tipan (ver tsconfig.json) pero no se empaquetan.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist",
+    "rootDir": "src",
+    "sourceMap": true,
+    "declaration": false
+  },
+  "include": ["src/**/*.ts"]
+}

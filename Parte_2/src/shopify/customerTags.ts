@@ -1,5 +1,5 @@
-import { shopifyGraphQL, ShopifyApiError } from './adminClient.ts';
-import { logger } from '../lib/logger.ts';
+import { shopifyGraphQL, ShopifyApiError } from './adminClient.js';
+import { logger } from '../lib/logger.js';
 
 /**
  * Lectura y escritura de tags de cliente vía Admin API (GraphQL).

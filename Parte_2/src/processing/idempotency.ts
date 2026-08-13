@@ -1,4 +1,4 @@
-import { logger } from '../lib/logger.ts';
+import { logger } from '../lib/logger.js';
 
 /**
  * Registro de webhooks ya vistos, para no procesar dos veces el mismo evento.

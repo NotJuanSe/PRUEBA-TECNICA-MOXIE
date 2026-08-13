@@ -1,8 +1,8 @@
-import { createApp } from './app.ts';
-import { config } from './config/env.ts';
-import { logger, describeError } from './lib/logger.ts';
-import { IdempotencyStore } from './processing/idempotency.ts';
-import { JobQueue } from './processing/queue.ts';
+import { createApp } from './app.js';
+import { config } from './config/env.js';
+import { logger, describeError } from './lib/logger.js';
+import { IdempotencyStore } from './processing/idempotency.js';
+import { JobQueue } from './processing/queue.js';
 
 /**
  * Punto de entrada: cablea las dependencias, levanta el servidor y se apaga

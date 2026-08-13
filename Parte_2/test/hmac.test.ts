@@ -2,7 +2,7 @@ import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 
-import { isValidShopifyHmac, signPayload } from '../src/security/hmac.ts';
+import { isValidShopifyHmac, signPayload } from '../src/security/hmac.js';
 
 const SECRET = 'shpss_test_secret_no_real';
 const PAYLOAD = JSON.stringify({

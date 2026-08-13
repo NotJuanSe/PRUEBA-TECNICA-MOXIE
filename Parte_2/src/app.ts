@@ -1,9 +1,9 @@
 import express, { type Application, type NextFunction, type Request, type Response } from 'express';
 
-import { createOrdersCreateRouter } from './http/ordersCreateRoute.ts';
-import { logger, describeError } from './lib/logger.ts';
-import type { IdempotencyStore } from './processing/idempotency.ts';
-import type { JobQueue } from './processing/queue.ts';
+import { createOrdersCreateRouter } from './http/ordersCreateRoute.js';
+import { logger, describeError } from './lib/logger.js';
+import type { IdempotencyStore } from './processing/idempotency.js';
+import type { JobQueue } from './processing/queue.js';
 
 /**
  * Construye la app de Express.

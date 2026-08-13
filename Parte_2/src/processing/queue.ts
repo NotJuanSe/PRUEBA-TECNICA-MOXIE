@@ -1,5 +1,5 @@
-import { logger, describeError } from '../lib/logger.ts';
-import { sleep } from '../lib/sleep.ts';
+import { logger, describeError } from '../lib/logger.js';
+import { sleep } from '../lib/sleep.js';
 
 /**
  * Cola de trabajos en proceso, con concurrencia limitada y reintentos.

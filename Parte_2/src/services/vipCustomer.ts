@@ -1,8 +1,8 @@
-import { config } from '../config/env.ts';
-import { parseOrderPayload, qualifiesForVip, OrderParseError } from '../domain/order.ts';
-import type { ShopifyOrderPayload } from '../domain/types.ts';
-import { ensureCustomerTag } from '../shopify/customerTags.ts';
-import { logger } from '../lib/logger.ts';
+import { config } from '../config/env.js';
+import { parseOrderPayload, qualifiesForVip, OrderParseError } from '../domain/order.js';
+import type { ShopifyOrderPayload } from '../domain/types.js';
+import { ensureCustomerTag } from '../shopify/customerTags.js';
+import { logger } from '../lib/logger.js';
 
 /**
  * Caso de uso: "si la orden supera los $500 USD, marca al cliente como VIP".

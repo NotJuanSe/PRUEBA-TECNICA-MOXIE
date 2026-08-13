@@ -1,9 +1,9 @@
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { parseOrderPayload, qualifiesForVip, OrderParseError } from '../src/domain/order.ts';
-import { parseMoneyAmount, convertToUsd, MoneyParseError } from '../src/domain/money.ts';
-import type { ShopifyOrderPayload } from '../src/domain/types.ts';
+import { parseOrderPayload, qualifiesForVip, OrderParseError } from '../src/domain/order.js';
+import { parseMoneyAmount, convertToUsd, MoneyParseError } from '../src/domain/money.js';
+import type { ShopifyOrderPayload } from '../src/domain/types.js';
 
 const RATES = { COP: 0.00025, EUR: 1.1 };
 

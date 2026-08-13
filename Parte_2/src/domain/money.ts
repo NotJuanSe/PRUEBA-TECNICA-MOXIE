@@ -1,4 +1,4 @@
-import type { ShopifyMoney, ShopifyMoneySet } from './types.ts';
+import type { ShopifyMoney, ShopifyMoneySet } from './types.js';
 
 /**
  * Normalización de dinero.

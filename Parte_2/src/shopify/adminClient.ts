@@ -1,6 +1,6 @@
-import { config } from '../config/env.ts';
-import { logger, describeError } from '../lib/logger.ts';
-import { sleep } from '../lib/sleep.ts';
+import { config } from '../config/env.js';
+import { logger, describeError } from '../lib/logger.js';
+import { sleep } from '../lib/sleep.js';
 
 /**
  * Cliente mínimo de la Admin API (GraphQL) con manejo de throttling.
