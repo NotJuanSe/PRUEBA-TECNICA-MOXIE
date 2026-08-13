@@ -179,7 +179,17 @@ Antes de escribir se leen los tags actuales. No es por corrección (`tagsAdd` ya
 
 ### Verificación end-to-end
 
-Probado contra una tienda de desarrollo real (`2026-07`): firma inválida → **401**; orden de 300 USD → **sin acción**; orden de **2.400.000 COP** convertida a 600 USD → **tag aplicado**, confirmado consultando el cliente por GraphQL; reenvío con el mismo `webhook-id` → **`duplicate-ignored`**; reenvío con id nuevo → **`already-tagged`** sin escritura redundante.
+**Con una entrega real de Shopify**, vía Cloudflare Tunnel y webhook de `Order creation` registrado manualmente en el admin: orden `#1001` de 600.00 USD → HMAC validado contra la firma real de Shopify → `200 accepted` → tag aplicado. Confirmado consultando el cliente por GraphQL:
+
+```json
+{ "name": "#1001",
+  "currentTotalPriceSet": { "presentmentMoney": { "amount": "600.0", "currencyCode": "USD" } },
+  "customer": { "displayName": "Juan Betancur Quintero", "tags": ["VIP-Customer"] } }
+```
+
+Que la firma valide contra los **bytes reales que envía Shopify** —y no sólo contra un payload firmado por el script de prueba— es lo que demuestra que el manejo del raw body es correcto: cualquier parseo intermedio lo habría roto justo aquí.
+
+**Con el simulador**, para los caminos incómodos de reproducir con órdenes reales (tienda de desarrollo, Admin API `2026-07`): firma inválida → **401**; orden de 300 USD → **sin acción ni llamada a la Admin API**; orden de **2.400.000 COP** convertida a 600 USD → **tag aplicado**; reenvío con el mismo `webhook-id` → **`duplicate-ignored`**; reenvío con id nuevo sobre un cliente ya etiquetado → **`already-tagged`**, sin escritura redundante.
 
 ---
 
