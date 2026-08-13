@@ -14,14 +14,16 @@ cd Parte_2 && npm install
 
 Copia `.env.example` a `.env` y complétalo:
 
-| Variable | De dónde sale |
-|---|---|
-| `SHOPIFY_WEBHOOK_SECRET` | La *signature* que Shopify muestra al crear el webhook manualmente en **Settings → Notifications → Webhooks**. Si el webhook lo registra una app, es el *API secret key* de la app. |
-| `SHOPIFY_SHOP_DOMAIN` | `tu-tienda.myshopify.com` |
-| `SHOPIFY_ADMIN_ACCESS_TOKEN` | Token de la custom app (`shpat_…`). Scopes: `read_customers`, `write_customers`, `read_orders`. |
-| `SHOPIFY_API_VERSION` | Versión de la Admin API, ej. `2026-07`. |
-| `VIP_THRESHOLD_USD`, `VIP_TAG` | Reglas de negocio, configurables sin tocar código. |
-| `FX_RATES_TO_USD` | Tasas para convertir órdenes que no vengan en USD. |
+
+| Variable                       | De dónde sale                                                                                                                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SHOPIFY_WEBHOOK_SECRET`       | La *signature* que Shopify muestra al crear el webhook manualmente en **Settings → Notifications → Webhooks**. Si el webhook lo registra una app, es el *API secret key* de la app. |
+| `SHOPIFY_SHOP_DOMAIN`          | `tu-tienda.myshopify.com`                                                                                                                                                           |
+| `SHOPIFY_ADMIN_ACCESS_TOKEN`   | Token de la custom app (`shpat_…`). Scopes: `read_customers`, `write_customers`, `read_orders`.                                                                                     |
+| `SHOPIFY_API_VERSION`          | Versión de la Admin API, ej. `2026-07`.                                                                                                                                             |
+| `VIP_THRESHOLD_USD`, `VIP_TAG` | Reglas de negocio, configurables sin tocar código.                                                                                                                                  |
+| `FX_RATES_TO_USD`              | Tasas para convertir órdenes que no vengan en USD.                                                                                                                                  |
+
 
 ```bash
 npm run dev
@@ -32,6 +34,8 @@ Verifica que arrancó:
 ```bash
 curl http://localhost:3000/health
 ```
+
+
 
 ### Exponerlo y registrar el webhook
 
@@ -72,6 +76,8 @@ npm test
 ```
 
 ---
+
+
 
 ## Arquitectura
 
@@ -116,7 +122,11 @@ Cada capa tiene una sola razón para cambiar: el transporte HTTP no sabe de regl
 
 ---
 
+
+
 ## Decisiones técnicas
+
+
 
 ### Seguridad: el raw body es el punto crítico
 
@@ -126,7 +136,9 @@ Tres detalles más:
 
 - **Comparación en tiempo constante** con `timingSafeEqual`. Un `===` sobre strings corta en el primer byte distinto: la diferencia de tiempos revela cuántos bytes del prefijo eran correctos, y con eso se reconstruye una firma válida byte a byte.
 - **Todos los rechazos devuelven el mismo 401 genérico.** Distinguir "falta el header" de "firma incorrecta" en la respuesta le regala información a quien esté sondeando el endpoint. El detalle queda en los logs del servidor.
-- **Chequeo de `X-Shopify-Shop-Domain`** contra la tienda configurada, como defensa secundaria.
+- **Chequeo de** `X-Shopify-Shop-Domain` contra la tienda configurada, como defensa secundaria.
+
+
 
 ### Moneda: no comparar strings
 
@@ -134,7 +146,7 @@ El total llega como string (`"750.00"`) y no siempre en USD. Comparar `"750.00" 
 
 El flujo es: `current_total_price_set` (el total *actual*, que refleja ediciones de la orden) → si alguno de los dos money sets ya viene en USD se usa ese valor exacto de Shopify → si ninguno lo está, se convierte desde `presentment_money`, que es lo que el cliente realmente pagó. `total_price_set` y los campos planos quedan como respaldo.
 
-Si no hay tasa configurada para la moneda, **se lanza en vez de asumir paridad 1:1**: asumir 1:1 marcaría como VIP a un cliente que pagó 600.000 COP (~$150) y es un error silencioso que nadie detecta hasta que el equipo de marketing pregunta por qué la lista de VIPs está inflada.
+Si no hay tasa configurada para la moneda, **se lanza en vez de asumir paridad 1:1**: asumir 1:1 marcaría como VIP a un cliente que pagó 600.000 COP (~$150).
 
 El umbral es **estricto** (`> 500`): "supera los $500" excluye una orden de exactamente $500.
 
@@ -161,6 +173,8 @@ La Admin API GraphQL no limita por número de requests sino por **costo**: un bu
 - `5xx` / red / timeout → backoff exponencial con jitter.
 - `401` / `403` / `4xx` → error **permanente**, no se reintenta. Reintentar un token inválido sólo gasta cuota y llena los logs de ruido.
 
+
+
 ### `tagsAdd`, no `customerUpdate`
 
 `tagsAdd` es **aditivo**. Mandar `tags` en `customerUpdate` reemplaza la lista completa: borraría los tags que pusieron marketing, soporte o cualquier otra integración. Es la diferencia entre un PATCH y un PUT ciego sobre datos compartidos.
@@ -169,11 +183,13 @@ Antes de escribir se leen los tags actuales. No es por corrección (`tagsAdd` ya
 
 ---
 
+
+
 ## Tests
 
 26 tests con el runner nativo de Node (`node:test`), sin framework externo.
 
-`test/hmac.test.ts` — 10 tests de la validación de firma: firma válida, secreto equivocado, body alterado después de firmarse, header ausente/vacío/basura, firma en hex en vez de base64, payloads con caracteres multibyte, y los dos casos que representan el bug clásico: **que el raw body se haya perdido en un parseo previo** y **que un re-`stringify` cambie los bytes**.
+`test/hmac.test.ts` — 10 tests de la validación de firma: firma válida, secreto equivocado, body alterado después de firmarse, header ausente/vacío/basura, firma en hex en vez de base64, payloads con caracteres multibyte, y los dos casos que representan el bug clásico: **que el raw body se haya perdido en un parseo previo** y **que un re-**`stringify` **cambie los bytes**.
 
 `test/order.test.ts` — 16 tests de moneda y regla de negocio: casteo que rechaza basura en vez de truncarla como `parseFloat`, preferencia entre money sets, conversión desde COP/EUR, fallo explícito sin tasa configurada, GID del cliente, órdenes de invitado, y las dos comparaciones lexicográficas que fallarían si se compararan strings.
 
@@ -189,9 +205,11 @@ Antes de escribir se leen los tags actuales. No es por corrección (`tagsAdd` ya
 
 Que la firma valide contra los **bytes reales que envía Shopify** —y no sólo contra un payload firmado por el script de prueba— es lo que demuestra que el manejo del raw body es correcto: cualquier parseo intermedio lo habría roto justo aquí.
 
-**Con el simulador**, para los caminos incómodos de reproducir con órdenes reales (tienda de desarrollo, Admin API `2026-07`): firma inválida → **401**; orden de 300 USD → **sin acción ni llamada a la Admin API**; orden de **2.400.000 COP** convertida a 600 USD → **tag aplicado**; reenvío con el mismo `webhook-id` → **`duplicate-ignored`**; reenvío con id nuevo sobre un cliente ya etiquetado → **`already-tagged`**, sin escritura redundante.
+**Con el simulador**, para los caminos incómodos de reproducir con órdenes reales (tienda de desarrollo, Admin API `2026-07`): firma inválida → **401**; orden de 300 USD → **sin acción ni llamada a la Admin API**; orden de **2.400.000 COP** convertida a 600 USD → **tag aplicado**; reenvío con el mismo `webhook-id` → `duplicate-ignored`; reenvío con id nuevo sobre un cliente ya etiquetado → `already-tagged`, sin escritura redundante.
 
 ---
+
+
 
 ## Checklist contra el enunciado
 
@@ -214,7 +232,11 @@ Que la firma valide contra los **bytes reales que envía Shopify** —y no sólo
 
 ---
 
+
+
 ## Preguntas de reflexión
+
+
 
 ### ¿Qué harías distinto en producción con alto volumen de órdenes?
 
@@ -246,4 +268,4 @@ Encima de eso: **DLQ** para los eventos que agotan reintentos, para poder inspec
 
 Muy cerca está el manejo de `THROTTLED`: es el detalle donde más gente se equivoca con esta API, porque llega como un HTTP 200 y parece un éxito. Calcular la espera desde el `throttleStatus` que viene en la propia respuesta, en vez de dormir un tiempo fijo, es la diferencia entre respetar el rate limit y adivinarlo.
 
-**El trade-off:** mantener la cola y la idempotencia **en memoria**. Sé que no sobreviven a un reinicio ni se comparten entre instancias — es la primera limitación que enumero arriba. Lo acepté conscientemente porque una cola durable con Redis obligaría a quien evalúa esto a levantar infraestructura sólo para ver correr el servicio, y el costo de esa fricción es mayor que el beneficio de demostrar algo que puedo explicar en un párrafo. La contrapartida es que `JobQueue` e `IdempotencyStore` tienen interfaces deliberadamente estrechas (`enqueue`, `claim`, `settle`, `release`): cambiar la implementación por una respaldada en Redis no toca ni el handler HTTP ni la lógica de negocio. El trade-off es la implementación, no la arquitectura.
+**El trade-off:** mantener la cola y la idempotencia **en memoria**. Sé que no sobreviven a un reinicio ni se comparten entre instancias — es la primera limitación que enumero arriba. Lo acepté conscientemente porque una cola durable con Redis obligaría a levantar infraestructura sólo para ver correr el servicio, y el costo de esa fricción es mayor que el beneficio de demostrar algo que puedo explicar en un párrafo. La contrapartida es que `JobQueue` e `IdempotencyStore` tienen interfaces deliberadamente estrechas (`enqueue`, `claim`, `settle`, `release`): cambiar la implementación por una respaldada en Redis no toca ni el handler HTTP ni la lógica de negocio. El trade-off es la implementación, no la arquitectura.
