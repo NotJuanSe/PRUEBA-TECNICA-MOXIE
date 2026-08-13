@@ -1,0 +1,28 @@
+{
+  "name": "moxie-shopify-webhook-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Microservicio que escucha el webhook orders/create de Shopify, valida el HMAC y etiqueta como VIP-Customer a los clientes con órdenes > $500 USD.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/**/*.test.ts",
+    "webhook:sample": "tsx scripts/send-test-webhook.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}
