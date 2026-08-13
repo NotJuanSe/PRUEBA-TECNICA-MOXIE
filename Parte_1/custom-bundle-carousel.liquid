@@ -1,0 +1,518 @@
+{%- liquid
+  assign products = section.settings.products
+  assign heading = section.settings.heading
+  assign subheading = section.settings.subheading
+  assign per_view_desktop = section.settings.products_per_view_desktop
+-%}
+
+<bundle-carousel
+  class="custom-bundle-carousel"
+  data-section-id="{{ section.id }}"
+  style="--bundle-per-view-desktop: {{ per_view_desktop }};"
+>
+  <div class="custom-bundle-carousel__container">
+
+    {%- if heading != blank or subheading != blank -%}
+      <div class="custom-bundle-carousel__header">
+        {%- if heading != blank -%}
+          <h2 class="custom-bundle-carousel__heading">{{ heading }}</h2>
+        {%- endif -%}
+        {%- if subheading != blank -%}
+          <div class="custom-bundle-carousel__subheading">{{ subheading }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if products.size > 0 -%}
+      <div class="custom-bundle-carousel__wrapper">
+
+        <button
+          type="button"
+          class="custom-bundle-carousel__nav custom-bundle-carousel__nav--prev"
+          aria-label="Producto anterior"
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
+            <path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div
+          class="custom-bundle-carousel__track"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="{{ heading | default: 'Bundle de productos' | escape }}"
+          tabindex="0"
+        >
+          <ul class="custom-bundle-carousel__list" role="list">
+            {%- for product in products -%}
+              {%- liquid
+                assign is_available = product.available
+                assign variant = product.first_available_variant | default: product.variants.first
+              -%}
+              <li
+                class="custom-bundle-carousel__slide{% unless is_available %} custom-bundle-carousel__slide--sold-out{% endunless %}"
+                role="listitem"
+                data-product-id="{{ product.id }}"
+                data-variant-id="{{ variant.id }}"
+                data-available="{{ is_available }}"
+              >
+                <div class="custom-bundle-carousel__card">
+                  <a href="{{ product.url }}" class="custom-bundle-carousel__media" tabindex="-1">
+                    {%- if product.featured_media -%}
+                      {{
+                        product.featured_media
+                        | image_url: width: 600
+                        | image_tag:
+                          loading: 'lazy',
+                          sizes: '(min-width: 990px) 25vw, 50vw',
+                          widths: '200,400,600',
+                          alt: product.featured_media.alt | default: product.title
+                      }}
+                    {%- else -%}
+                      {{ 'product-apparel-2' | placeholder_svg_tag: 'custom-bundle-carousel__placeholder' }}
+                    {%- endif -%}
+
+                    {%- unless is_available -%}
+                      <span class="custom-bundle-carousel__badge">
+                        {{ 'products.product.sold_out' | t | default: 'Agotado' }}
+                      </span>
+                    {%- endunless -%}
+                  </a>
+
+                  <div class="custom-bundle-carousel__info">
+                    <a href="{{ product.url }}" class="custom-bundle-carousel__title">
+                      {{ product.title }}
+                    </a>
+                    <span class="custom-bundle-carousel__price">
+                      {{ product.price | money }}
+                    </span>
+                  </div>
+                </div>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+
+        <button
+          type="button"
+          class="custom-bundle-carousel__nav custom-bundle-carousel__nav--next"
+          aria-label="Siguiente producto"
+        >
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false">
+            <path d="M7 3.5 12.5 9 7 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="custom-bundle-carousel__dots" role="tablist" aria-label="Navegación del carrusel"></div>
+
+      <div class="custom-bundle-carousel__footer">
+        <button
+          type="button"
+          class="custom-bundle-carousel__add-bundle"
+          data-add-bundle
+        >
+          <span data-label>Añadir Bundle al Carrito</span>
+          <span class="custom-bundle-carousel__success-label" data-success-label hidden>
+            <svg class="custom-bundle-carousel__success-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+              <path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span data-success-text></span>
+          </span>
+          <span class="custom-bundle-carousel__spinner" data-spinner hidden aria-hidden="true"></span>
+        </button>
+        <p class="custom-bundle-carousel__status" data-status role="status" aria-live="polite"></p>
+      </div>
+
+    {%- else -%}
+      <p class="custom-bundle-carousel__empty">
+        Selecciona productos desde el editor del tema para armar el bundle.
+      </p>
+    {%- endif -%}
+
+  </div>
+</bundle-carousel>
+
+{% style %}
+  .custom-bundle-carousel {
+    padding-block: var(--spacing-2xl, 48px);
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  .custom-bundle-carousel__container {
+    max-width: var(--page-width, 1200px);
+    margin-inline: auto;
+    padding-inline: var(--spacing-md, 16px);
+  }
+
+  .custom-bundle-carousel__header {
+    margin-bottom: var(--spacing-lg, 24px);
+    max-width: 60ch;
+  }
+
+  .custom-bundle-carousel__heading {
+    font-family: var(--font-heading-family);
+    font-size: var(--font-heading-size, 2.4rem);
+    margin: 0 0 8px;
+  }
+
+  .custom-bundle-carousel__subheading {
+    font-family: var(--font-body-family);
+    color: var(--color-foreground-75, rgba(0, 0, 0, 0.75));
+  }
+
+  .custom-bundle-carousel__wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .custom-bundle-carousel__track {
+    flex: 1 1 auto;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .custom-bundle-carousel__track::-webkit-scrollbar { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .custom-bundle-carousel__track { scroll-behavior: auto; }
+  }
+
+  .custom-bundle-carousel__track:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 4px;
+  }
+
+  .custom-bundle-carousel__list {
+    display: flex;
+    gap: var(--spacing-md, 16px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .custom-bundle-carousel__slide {
+    flex: 0 0 calc((100% - (var(--bundle-per-view-desktop) - 1) * 16px) / var(--bundle-per-view-desktop));
+    scroll-snap-align: start;
+  }
+
+  @media (max-width: 989px) {
+    .custom-bundle-carousel__slide { flex-basis: calc((100% - 16px) / 2); }
+  }
+  @media (max-width: 599px) {
+    .custom-bundle-carousel__slide { flex-basis: calc((100% - 12px) / 2); }
+  }
+
+  .custom-bundle-carousel__card { display: flex; flex-direction: column; gap: 8px; }
+
+  .custom-bundle-carousel__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius, 8px);
+    overflow: hidden;
+    background: var(--color-background-secondary, #f4f4f4);
+  }
+  .custom-bundle-carousel__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  .custom-bundle-carousel__badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: var(--color-error, #d02e2e);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .custom-bundle-carousel__slide--sold-out .custom-bundle-carousel__media img {
+    opacity: 0.45;
+    filter: saturate(0.6);
+  }
+
+  .custom-bundle-carousel__slide--sold-out .custom-bundle-carousel__info {
+    opacity: 0.45;
+  }
+
+  .custom-bundle-carousel__title {
+    font-family: var(--font-body-family);
+    color: var(--color-foreground);
+    text-decoration: none;
+    font-size: 1.4rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.3;
+    min-height: calc(1.3em * 2);
+  }
+  .custom-bundle-carousel__title:focus-visible { outline: 2px solid var(--color-foreground); }
+
+  .custom-bundle-carousel__price {
+    display: block;
+    font-weight: 600;
+  }
+
+  .custom-bundle-carousel__nav {
+    all: unset;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border, currentColor);
+    background: var(--color-background);
+    color: var(--color-foreground);
+    cursor: pointer;
+    z-index: 1;
+  }
+  .custom-bundle-carousel__nav svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    stroke: currentColor;
+  }
+  .custom-bundle-carousel__nav:hover:not(:disabled) {
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
+  .custom-bundle-carousel__nav:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+  .custom-bundle-carousel__nav:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .custom-bundle-carousel__dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-top: var(--spacing-sm, 12px);
+  }
+  .custom-bundle-carousel__dots button {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    border: none;
+    padding: 0;
+    background: var(--color-border, #ccc);
+    cursor: pointer;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+  .custom-bundle-carousel__dots button[aria-selected="true"] {
+    width: 22px;
+    background: var(--color-foreground);
+  }
+  .custom-bundle-carousel__dots button:hover:not([aria-selected="true"]) {
+    background: var(--color-foreground-75, #888);
+  }
+  .custom-bundle-carousel__dots button:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  .custom-bundle-carousel__footer {
+    margin-top: var(--spacing-lg, 24px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .custom-bundle-carousel__add-bundle {
+    all: unset;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 220px;
+    padding: 12px 24px;
+    border-radius: var(--radius, 6px);
+    background: var(--color-foreground);
+    color: var(--color-background);
+    font-family: var(--font-body-family);
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.15s ease, opacity 0.3s ease;
+  }
+  .custom-bundle-carousel__add-bundle:hover:not(:disabled) { opacity: 0.85; }
+  .custom-bundle-carousel__add-bundle:active:not(:disabled) { transform: scale(0.97); }
+  .custom-bundle-carousel__add-bundle:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+  .custom-bundle-carousel__add-bundle[aria-busy="true"] { opacity: 0.8; cursor: progress; }
+
+  .custom-bundle-carousel__add-bundle.is-success {
+    background: var(--color-success, #2e7d32);
+    color: #fff;
+    animation: bundle-carousel-pop 0.4s ease;
+  }
+  @keyframes bundle-carousel-pop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .custom-bundle-carousel__add-bundle.is-success { animation: none; }
+  }
+
+  .custom-bundle-carousel__success-label {
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+  .custom-bundle-carousel__success-label:not([hidden]) {
+    display: inline-flex;
+  }
+  .custom-bundle-carousel__success-icon {
+    animation: bundle-carousel-check 0.35s ease;
+  }
+  @keyframes bundle-carousel-check {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .custom-bundle-carousel__success-icon { animation: none; }
+  }
+
+  .custom-bundle-carousel__spinner {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: bundle-carousel-spin 0.6s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .custom-bundle-carousel__spinner { animation: none; }
+  }
+  @keyframes bundle-carousel-spin { to { transform: rotate(360deg); } }
+
+  .custom-bundle-carousel__status { margin: 0; font-size: 1.3rem; }
+  .custom-bundle-carousel__status[data-state="error"] { color: var(--color-error, #d02e2e); }
+  .custom-bundle-carousel__status[data-state="success"] { color: var(--color-success, #2e7d32); }
+  .custom-bundle-carousel__status.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Animación fly-to-cart: la miniatura del producto viaja del carrusel
+     al ícono del carrito en el header. Posición inicial y desplazamiento
+     los define el JS vía custom properties (--start-x/--start-y y
+     --travel-x/--travel-y), calculados en tiempo real con
+     getBoundingClientRect() del origen y el destino reales. */
+  fly-to-cart.custom-bundle-carousel__fly {
+    position: fixed;
+    top: var(--start-y, 0px);
+    left: var(--start-x, 0px);
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    background-color: var(--color-background);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 25%);
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0;
+  }
+
+  fly-to-cart.custom-bundle-carousel__fly.is-flying {
+    animation: custom-bundle-carousel-fly 650ms cubic-bezier(0.3, 0, 0.6, 1) forwards;
+  }
+
+  @keyframes custom-bundle-carousel-fly {
+    0% {
+      transform: translate(0, 0) scale(1);
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(var(--travel-x, 0px), var(--travel-y, 0px)) scale(0.2);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    fly-to-cart.custom-bundle-carousel__fly {
+      display: none;
+    }
+  }
+{% endstyle %}
+
+<script src="{{ 'custom-bundle-carousel.js' | asset_url }}" type="module" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Bundle Carousel",
+  "tag": "section",
+  "class": "section custom-bundle-carousel-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Título",
+      "default": "Arma tu bundle"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subtítulo / descripción"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Productos del bundle",
+      "limit": 10,
+      "info": "Selecciona hasta 10 productos. Se muestran en el orden elegido."
+    },
+    {
+      "type": "header",
+      "content": "Diseño"
+    },
+    {
+      "type": "range",
+      "id": "products_per_view_desktop",
+      "label": "Productos visibles en escritorio",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bundle Carousel"
+    }
+  ]
+}
+{% endschema %}
