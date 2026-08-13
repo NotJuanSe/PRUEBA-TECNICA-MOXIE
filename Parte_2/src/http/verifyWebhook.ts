@@ -35,7 +35,9 @@ export function verifyShopifyWebhook(req: Request, res: Response, next: NextFunc
   if (!isValidShopifyHmac(rawBody, hmacHeader, config.shopify.webhookSecret)) {
     logger.warn('Webhook rechazado: HMAC inválido', {
       ...requestContext,
-      hasHmacHeader: Boolean(hmacHeader),
+      // El nombre evita la palabra "hmac": el logger redacta esas claves, y aquí
+      // solo se está loggeando un booleano, no la firma.
+      signatureHeaderPresent: Boolean(hmacHeader),
       bodyBytes: rawBody.length,
     });
     res.status(401).json({ error: 'Unauthorized' });
